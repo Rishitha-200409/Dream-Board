@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dream Board</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f8f7f4;
+      color: #292b2a;
+      font-family: Arial, sans-serif;
+    }
+
+    [hidden] { display: none !important; }
+
+    .page {
+      width: min(100% - 40px, 1000px);
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+
+    .brand, .eyebrow {
+      color: #547763;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.12em;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 12px 0;
+      font-size: clamp(34px, 6vw, 52px);
+      line-height: 1.1;
+    }
+
+    h2 { margin-top: 0; }
+
+    .intro {
+      max-width: 580px;
+      color: #686b68;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .category-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 92px;
+      padding: 16px;
+      border: 1px solid #e5e3dd;
+      border-radius: 16px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .category-card:hover,
+    .category-card:focus-visible {
+      border-color: #547763;
+      outline: 2px solid #547763;
+      outline-offset: 2px;
+    }
+
+    .icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      place-items: center;
+      border-radius: 14px;
+      background: #f0f2ec;
+      font-size: 23px;
+    }
+
+    .category-copy {
+      display: grid;
+      gap: 5px;
+    }
+
+    .category-copy small { color: #686b68; }
+
+    .arrow {
+      margin-left: auto;
+      color: #547763;
+      font-size: 20px;
+    }
+
+    .nav-button {
+      min-height: 42px;
+      padding: 9px 13px;
+      border: 1px solid #deded8;
+      border-radius: 10px;
+      background: #fff;
+      color: #292b2a;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .nav-button:hover,
+    .nav-button:focus-visible,
+    .delete-button:focus-visible,
+    .primary-button:focus-visible {
+      outline: 2px solid #547763;
+      outline-offset: 2px;
+    }
+
+    .planner-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 20px;
+      align-items: start;
+      margin-top: 26px;
+    }
+
+    .panel {
+      padding: 22px;
+      border: 1px solid #e5e3dd;
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .field span,
+    .money-pair legend {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .field.wide { grid-column: 1 / -1; }
+
+    input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d9d9d3;
+      border-radius: 9px;
+      background: #fff;
+      color: #292b2a;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus {
+      outline: 2px solid #547763;
+    }
+
+    .money-pair {
+      grid-column: 1 / -1;
+      margin: 0 0 14px;
+      padding: 0;
+      border: 0;
+    }
+
+    .money-pair legend { margin-bottom: 10px; }
+
+    .money-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .money-row .field { margin: 0; }
+
+    .help-text {
+      margin: 8px 0 0;
+      color: #686b68;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .primary-button {
+      min-height: 44px;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: #547763;
+      color: #fff;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .primary-button:disabled { opacity: 0.6; cursor: wait; }
+
+    .goal-list { display: grid; gap: 12px; }
+
+    .goal-group { margin-top: 26px; }
+
+    .goal-group h2 {
+      margin-bottom: 12px;
+      font-size: 20px;
+    }
+
+    .goal-card {
+      padding: 16px;
+      border: 1px solid #e5e3dd;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .goal-card-top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .goal-card h3 { margin: 0 0 10px; }
+
+    .goal-detail {
+      margin: 8px 0 0;
+      color: #555955;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .delete-button {
+      padding: 7px 10px;
+      border: 1px solid #deded8;
+      border-radius: 8px;
+      background: #fff;
+      color: #555;
+      cursor: pointer;
+    }
+
+    .empty-message {
+      color: #686b68;
+      line-height: 1.5;
+    }
+
+    .message {
+      margin: 0 0 20px;
+      padding: 12px;
+      border-radius: 9px;
+      background: #edf3ee;
+      color: #35543f;
+      line-height: 1.5;
+    }
+
+    .message.error {
+      background: #fbeceb;
+      color: #842d26;
+    }
+
+    body.session-checking .page { visibility: hidden; }
+
+    @media (max-width: 720px) {
+      .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .planner-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .page { width: min(100% - 32px, 1000px); }
+      .category-grid, .field-grid, .money-row { grid-template-columns: 1fr; }
+      .field.wide, .money-pair { grid-column: auto; }
+      .topbar { margin-bottom: 32px; }
+    }
+  </style>
+</head>
+
+<body class="session-checking">
+  <main class="page">
+    <nav class="topbar" aria-label="Dream board navigation">
+      <span class="brand">MY DREAM BOARD</span>
+      <div class="nav-actions">
+        <button id="all-goals-button" class="nav-button" type="button">
+          All goals
+        </button>
+        <button id="back-button" class="nav-button" type="button" hidden>
+          ← Categories
+        </button>
+        <button id="logout-button" class="nav-button" type="button">
+          Log out
+        </button>
+      </div>
+    </nav>
+
+    <p id="app-message" class="message" role="status" aria-live="polite" hidden></p>
+
+    <section id="home-view">
+      <p class="eyebrow">A PLACE FOR YOUR PLANS</p>
+      <h1>What are you dreaming about?</h1>
+      <p class="intro">
+        Choose a category to collect ideas and turn your dreams into plans.
+      </p>
+      <h2>My dream categories</h2>
+      <div id="category-grid" class="category-grid"></div>
+    </section>
+
+    <section id="planner-view" hidden>
+      <p class="eyebrow" id="category-eyebrow"></p>
+      <h1 id="category-heading"></h1>
+      <p class="intro" id="category-intro"></p>
+
+      <div class="planner-grid">
+        <form id="goal-form" class="panel">
+          <h2>Add a goal</h2>
+          <label class="field">
+            <span id="goal-label">Goal name</span>
+            <input id="goal-title" name="title" type="text" required />
+          </label>
+          <div id="category-fields" class="field-grid"></div>
+          <button id="save-button" class="primary-button" type="submit">
+            Save goal
+          </button>
+        </form>
+
+        <section class="panel" aria-labelledby="saved-heading">
+          <h2 id="saved-heading">My goals <span id="goal-count"></span></h2>
+          <div id="goal-list" class="goal-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="all-goals-view" hidden>
+      <p class="eyebrow">YOUR DREAMS IN ONE PLACE</p>
+      <h1>All my goals</h1>
+      <p id="all-goals-count" class="intro"></p>
+      <div id="all-goals-list"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const PROJECT_URL = "https://asmsdoyyhtwawkxsdmyf.supabase.co";
+    const PUBLISHABLE_KEY = "sb_publishable_LYk_A3Ev1sL4IDAPCWbJRA_R3WSBUaz";
+
+    const supabaseClient = window.supabase.createClient(
+      PROJECT_URL,
+      PUBLISHABLE_KEY
+    );
+
+    const categories = [
+      {
+        key: "travel",
+        name: "Travel",
+        icon: "✈️",
+        titleLabel: "Trip name",
+        titlePlaceholder: "For example: Trip to Japan",
+        intro: "Plan places to visit, costs, dates, and bookings.",
+        fields: [
+          { name: "places", label: "Places you want to visit", type: "textarea", required: true, placeholder: "Cities, landmarks, or spots" },
+          {
+            type: "moneyPair",
+            startName: "startingCost",
+            startLabel: "Starting cost",
+            estimateName: "estimatedCost",
+            estimateLabel: "Estimated total cost"
+          },
+          { name: "date", label: "Target travel date", type: "date", required: true },
+          { name: "checklist", label: "Bookings or checklist", type: "textarea", placeholder: "Flights, hotel, activities..." }
+        ]
+      },
+      {
+        key: "beauty",
+        name: "Beauty & self-care",
+        icon: "🧴",
+        titleLabel: "Beauty goal",
+        titlePlaceholder: "For example: Build a skincare routine",
+        intro: "Save beauty goals, products, costs, and target dates.",
+        fields: [
+          { name: "products", label: "Products or routine", type: "textarea", required: true, placeholder: "Products you want to try or use" },
+          {
+            type: "moneyPair",
+            startName: "startingCost",
+            startLabel: "Starting cost",
+            estimateName: "estimatedCost",
+            estimateLabel: "Estimated cost"
+          },
+          { name: "date", label: "Target date", type: "date", required: true }
+        ]
+      },
+      {
+        key: "study",
+        name: "Study",
+        icon: "📝",
+        titleLabel: "Subject",
+        titlePlaceholder: "For example: Biology",
+        intro: "Plan a subject, study steps, and a target date.",
+        fields: [
+          { name: "steps", label: "Study steps", type: "textarea", required: true, placeholder: "Topics, lessons, or milestones" },
+          { name: "date", label: "Target date", type: "date", required: true }
+        ]
+      },
+      {
+        key: "books",
+        name: "Books & reading",
+        icon: "📚",
+        titleLabel: "Book name",
+        titlePlaceholder: "Enter the book title",
+        intro: "Add a book and set a target date to finish it.",
+        fields: [
+          { name: "author", label: "Author (optional)", type: "text", placeholder: "Author name" },
+          { name: "date", label: "Target finish date", type: "date", required: true }
+        ]
+      },
+      {
+        key: "health",
+        name: "Health & fitness",
+        icon: "🌿",
+        titleLabel: "Health & fitness goal",
+        titlePlaceholder: "For example: Build a walking habit",
+        intro: "Add a goal, plans, and a target date.",
+        fields: [
+          { name: "plans", label: "Plans", type: "textarea", required: true, placeholder: "Steps or habits to support your goal" },
+          { name: "date", label: "Target date", type: "date", required: true }
+        ]
+      },
+      {
+        key: "career",
+        name: "Career & money",
+        icon: "💼",
+        titleLabel: "Career goal",
+        titlePlaceholder: "For example: Save for a course",
+        intro: "Set a career goal, target amount, and target date.",
+        fields: [
+          {
+            type: "moneyPair",
+            startName: "startingAmount",
+            startLabel: "Starting amount",
+            estimateName: "targetAmount",
+            estimateLabel: "Target amount"
+          },
+          { name: "date", label: "Target date", type: "date", required: true }
+        ]
+      },
+      {
+        key: "home",
+        name: "Home & lifestyle",
+        icon: "🏡",
+        titleLabel: "Home goal",
+        titlePlaceholder: "For example: Redecorate my room",
+        intro: "Plan a home goal, its budget, and target date.",
+        fields: [
+          {
+            type: "moneyPair",
+            startName: "startingBudget",
+            startLabel: "Starting budget",
+            estimateName: "estimatedBudget",
+            estimateLabel: "Estimated budget"
+          },
+          { name: "date", label: "Target date", type: "date", required: true }
+        ]
+      },
+      {
+        key: "hobbies",
+        name: "Hobbies & experiences",
+        icon: "🎨",
+        titleLabel: "Hobby",
+        titlePlaceholder: "For example: Try pottery",
+        intro: "Add a hobby, target date, and optional note.",
+        fields: [
+          { name: "date", label: "Target date", type: "date", required: true },
+          { name: "note", label: "Note (optional)", type: "textarea", placeholder: "Any details or reminders?" }
+        ]
+      },
+      {
+        key: "other",
+        name: "Other dreams",
+        icon: "✨",
+        titleLabel: "Goal",
+        titlePlaceholder: "What is your goal?",
+        intro: "Add a goal, a plan, and a target date.",
+        fields: [
+          { name: "plan", label: "Plan", type: "textarea", required: true, placeholder: "How will you work toward it?" },
+          { name: "date", label: "Target date", type: "date", required: true }
+        ]
+      }
+    ];
+
+    const goals = Object.fromEntries(categories.map(category => [category.key, []]));
+    let activeCategory = null;
+    let currentUserId = null;
+
+    const categoryGrid = document.querySelector("#category-grid");
+    const homeView = document.querySelector("#home-view");
+    const plannerView = document.querySelector("#planner-view");
+    const allGoalsView = document.querySelector("#all-goals-view");
+    const allGoalsButton = document.querySelector("#all-goals-button");
+    const backButton = document.querySelector("#back-button");
+    const logoutButton = document.querySelector("#logout-button");
+    const goalForm = document.querySelector("#goal-form");
+    const saveButton = document.querySelector("#save-button");
+    const fieldsContainer = document.querySelector("#category-fields");
+    const goalList = document.querySelector("#goal-list");
+    const appMessage = document.querySelector("#app-message");
+
+    function showMessage(message, isError = false) {
+      appMessage.textContent = message;
+      appMessage.classList.toggle("error", isError);
+      appMessage.hidden = false;
+    }
+
+    function clearMessage() {
+      appMessage.textContent = "";
+      appMessage.hidden = true;
+      appMessage.classList.remove("error");
+    }
+
+    function formatMoney(value) {
+      return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 0
+      }).format(Number(value));
+    }
+
+    function getSavedFields(category) {
+      return category.fields.flatMap(field => {
+        if (field.type === "moneyPair") {
+          return [
+            { name: field.startName, label: field.startLabel, type: "money" },
+            { name: field.estimateName, label: field.estimateLabel, type: "money" }
+          ];
+        }
+        return [field];
+      });
+    }
+
+    async function loadGoals() {
+      const { data, error } = await supabaseClient
+        .from("goals")
+        .select("id, user_id, category, title, details, created_at")
+        .eq("user_id", currentUserId)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      for (const category of categories) {
+        goals[category.key] = [];
+      }
+
+      for (const row of data || []) {
+        if (!goals[row.category]) continue;
+        goals[row.category].push({
+          id: row.id,
+          title: row.title,
+          details: row.details || {}
+        });
+      }
+    }
+
+    function renderCategories() {
+      categoryGrid.replaceChildren();
+
+      categories.forEach(category => {
+        const button = document.createElement("button");
+        button.className = "category-card";
+        button.type = "button";
+
+        const icon = document.createElement("span");
+        icon.className = "icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = category.icon;
+
+        const copy = document.createElement("span");
+        copy.className = "category-copy";
+
+        const name = document.createElement("strong");
+        name.textContent = category.name;
+
+        const count = goals[category.key].length;
+        const small = document.createElement("small");
+        small.textContent = count === 1 ? "1 goal saved" : `${count} goals saved`;
+
+        const arrow = document.createElement("span");
+        arrow.className = "arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "→";
+
+        copy.append(name, small);
+        button.append(icon, copy, arrow);
+        button.addEventListener("click", () => openCategory(category.key));
+        categoryGrid.append(button);
+      });
+    }
+
+    function createMoneyInput(name, labelText) {
+      const label = document.createElement("label");
+      label.className = "field";
+
+      const caption = document.createElement("span");
+      caption.textContent = `${labelText} *`;
+
+      const input = document.createElement("input");
+      input.type = "number";
+      input.name = name;
+      input.min = "100";
+      input.max = "100000";
+      input.step = "50";
+      input.required = true;
+      input.placeholder = "100–100000";
+      input.inputMode = "numeric";
+
+      label.append(caption, input);
+      return { label, input };
+    }
+
+    function openCategory(key) {
+      clearMessage();
+      activeCategory = key;
+
+      const category = categories.find(item => item.key === key);
+      homeView.hidden = true;
+      plannerView.hidden = false;
+      allGoalsView.hidden = true;
+      backButton.hidden = false;
+      allGoalsButton.hidden = false;
+
+      document.querySelector("#category-eyebrow").textContent = category.name;
+      document.querySelector("#category-heading").textContent = category.name;
+      document.querySelector("#category-intro").textContent = category.intro;
+      document.querySelector("#goal-label").textContent = `${category.titleLabel} *`;
+      document.querySelector("#goal-title").placeholder = category.titlePlaceholder;
+
+      goalForm.reset();
+      fieldsContainer.replaceChildren();
+
+      category.fields.forEach(field => {
+        if (field.type === "moneyPair") {
+          const group = document.createElement("fieldset");
+          group.className = "money-pair";
+
+          const legend = document.createElement("legend");
+          legend.textContent = "Amount range (required)";
+          group.append(legend);
+
+          const row = document.createElement("div");
+          row.className = "money-row";
+
+          const start = createMoneyInput(field.startName, field.startLabel);
+          const estimate = createMoneyInput(field.estimateName, field.estimateLabel);
+
+          function validateAmounts() {
+            estimate.input.setCustomValidity("");
+
+            if (
+              start.input.value &&
+              estimate.input.value &&
+              Number(estimate.input.value) < Number(start.input.value)
+            ) {
+              estimate.input.setCustomValidity(
+                "The second amount must be equal to or greater than the first amount."
+              );
+            }
+          }
+
+          start.input.addEventListener("input", validateAmounts);
+          estimate.input.addEventListener("input", validateAmounts);
+
+          row.append(start.label, estimate.label);
+
+          const help = document.createElement("p");
+          help.className = "help-text";
+          help.textContent = "Enter amounts from ₹100 to ₹1,00,000, in ₹50 increments.";
+
+          group.append(row, help);
+          fieldsContainer.append(group);
+          return;
+        }
+
+        const label = document.createElement("label");
+        label.className = "field";
+        if (field.type === "textarea") label.classList.add("wide");
+
+        const caption = document.createElement("span");
+        caption.textContent = field.required
+          ? `${field.label} *`
+          : `${field.label} (optional)`;
+
+        let input;
+        if (field.type === "textarea") {
+          input = document.createElement("textarea");
+        } else {
+          input = document.createElement("input");
+          input.type = field.type;
+        }
+
+        input.name = field.name;
+        input.required = Boolean(field.required);
+        input.placeholder = field.placeholder || "";
+
+        label.append(caption, input);
+        fieldsContainer.append(label);
+      });
+
+      renderCategoryGoals();
+    }
+
+    function createGoalCard(category, item) {
+      const card = document.createElement("article");
+      card.className = "goal-card";
+
+      const top = document.createElement("div");
+      top.className = "goal-card-top";
+
+      const title = document.createElement("h3");
+      title.textContent = item.title;
+
+      const remove = document.createElement("button");
+      remove.className = "delete-button";
+      remove.type = "button";
+      remove.textContent = "Delete";
+      remove.setAttribute("aria-label", `Delete ${item.title}`);
+      remove.addEventListener("click", () => deleteGoal(category.key, item.id));
+
+      top.append(title, remove);
+      card.append(top);
+
+      getSavedFields(category).forEach(field => {
+        const value = item.details?.[field.name];
+        if (value === undefined || value === null || value === "") return;
+
+        const detail = document.createElement("p");
+        detail.className = "goal-detail";
+
+        const label = document.createElement("strong");
+        label.textContent = `${field.label}: `;
+
+        const displayedValue = field.type === "money"
+          ? formatMoney(value)
+          : String(value);
+
+        detail.append(label, document.createTextNode(displayedValue));
+        card.append(detail);
+      });
+
+      return card;
+    }
+
+    function renderCategoryGoals() {
+      const category = categories.find(item => item.key === activeCategory);
+      const items = goals[activeCategory] || [];
+
+      document.querySelector("#goal-count").textContent = `(${items.length})`;
+      goalList.replaceChildren();
+
+      if (items.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-message";
+        empty.textContent = "No goals here yet. Add your first one using the form.";
+        goalList.append(empty);
+        return;
+      }
+
+      items.forEach(item => goalList.append(createGoalCard(category, item)));
+    }
+
+    function renderAllGoals() {
+      const allGoalsList = document.querySelector("#all-goals-list");
+      const countText = document.querySelector("#all-goals-count");
+      const total = categories.reduce(
+        (sum, category) => sum + goals[category.key].length,
+        0
+      );
+
+      countText.textContent = total === 1
+        ? "You have 1 saved goal."
+        : `You have ${total} saved goals.`;
+
+      allGoalsList.replaceChildren();
+
+      if (total === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-message";
+        empty.textContent = "Your goals will appear here after you save them.";
+        allGoalsList.append(empty);
+        return;
+      }
+
+      categories.forEach(category => {
+        const items = goals[category.key];
+        if (items.length === 0) return;
+
+        const group = document.createElement("section");
+        group.className = "goal-group";
+
+        const heading = document.createElement("h2");
+        heading.textContent = category.name;
+
+        const list = document.createElement("div");
+        list.className = "goal-list";
+
+        items.forEach(item => list.append(createGoalCard(category, item)));
+        group.append(heading, list);
+        allGoalsList.append(group);
+      });
+    }
+
+    async function deleteGoal(categoryKey, id) {
+      clearMessage();
+
+      const { error } = await supabaseClient
+        .from("goals")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", currentUserId);
+
+      if (error) {
+        showMessage(`Could not delete the goal: ${error.message}`, true);
+        return;
+      }
+
+      goals[categoryKey] = goals[categoryKey].filter(goal => goal.id !== id);
+      renderCategories();
+
+      if (activeCategory === categoryKey) {
+        renderCategoryGoals();
+      }
+
+      renderAllGoals();
+    }
+
+    function showAllGoals() {
+      clearMessage();
+      homeView.hidden = true;
+      plannerView.hidden = true;
+      allGoalsView.hidden = false;
+      backButton.hidden = false;
+      allGoalsButton.hidden = true;
+      renderAllGoals();
+    }
+
+    function showHome() {
+      clearMessage();
+      activeCategory = null;
+      homeView.hidden = false;
+      plannerView.hidden = true;
+      allGoalsView.hidden = true;
+      backButton.hidden = true;
+      allGoalsButton.hidden = false;
+      renderCategories();
+    }
+
+    goalForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      clearMessage();
+
+      const category = categories.find(item => item.key === activeCategory);
+      if (!category || !goalForm.reportValidity()) return;
+
+      const formData = new FormData(goalForm);
+      const title = String(formData.get("title") || "").trim();
+      const details = {};
+
+      for (const field of category.fields) {
+        if (field.type === "moneyPair") {
+          const start = Number(formData.get(field.startName));
+          const estimate = Number(formData.get(field.estimateName));
+
+          if (
+            start < 100 || start > 100000 ||
+            estimate < 100 || estimate > 100000 ||
+            (start - 100) % 50 !== 0 ||
+            (estimate - 100) % 50 !== 0
+          ) {
+            showMessage("Amounts must be from ₹100 to ₹1,00,000 in ₹50 increments.", true);
+            return;
+          }
+
+          if (estimate < start) {
+            showMessage("The second amount must be equal to or greater than the first amount.", true);
+            return;
+          }
+
+          details[field.startName] = start;
+          details[field.estimateName] = estimate;
+        } else {
+          const value = String(formData.get(field.name) || "").trim();
+          if (value) details[field.name] = value;
+        }
+      }
+
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving...";
+
+      const { data, error } = await supabaseClient
+        .from("goals")
+        .insert({
+          user_id: currentUserId,
+          category: activeCategory,
+          title,
+          details
+        })
+        .select("id, category, title, details")
+        .single();
+
+      saveButton.disabled = false;
+      saveButton.textContent = "Save goal";
+
+      if (error) {
+        showMessage(`Could not save the goal: ${error.message}`, true);
+        return;
+      }
+
+      goals[activeCategory].unshift({
+        id: data.id,
+        title: data.title,
+        details: data.details || {}
+      });
+
+      goalForm.reset();
+      renderCategoryGoals();
+      renderCategories();
+      showMessage("Goal saved to your Dream Board.");
+    });
+
+    allGoalsButton.addEventListener("click", showAllGoals);
+    backButton.addEventListener("click", showHome);
+
+    logoutButton.addEventListener("click", async () => {
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        showMessage(`Could not log out: ${error.message}`, true);
+        return;
+      }
+
+      window.location.replace("auth.html");
+    });
+
+    async function startApp() {
+      const { data, error } = await supabaseClient.auth.getSession();
+
+      if (error) {
+        showMessage(`Could not check your login: ${error.message}`, true);
+        document.body.classList.remove("session-checking");
+        return;
+      }
+
+      if (!data.session) {
+        window.location.replace("auth.html");
+        return;
+      }
+
+      currentUserId = data.session.user.id;
+
+      try {
+        await loadGoals();
+        renderCategories();
+      } catch (loadError) {
+        showMessage(`Could not load your goals: ${loadError.message}`, true);
+        renderCategories();
+      }
+
+      document.body.classList.remove("session-checking");
+    }
+
+    startApp();
+  </script>
+</body>
+</html>
